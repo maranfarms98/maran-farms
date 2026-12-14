@@ -5,13 +5,11 @@ import { Breadcrumbs } from "@/components/seo/breadcrumbs";
 import { JsonLd } from "@/components/seo/json-ld";
 import { breadcrumbJsonLd } from "@/lib/schema";
 import { pageMetadata } from "@/lib/seo";
+import { getGenericInquiryUrl } from "@/lib/whatsapp";
 import { TamilCaption } from "@/components/ui/tamil-caption";
 import {
   FARM_ADDRESS_SHORT,
   GOOGLE_DIRECTIONS_URL,
-  GOOGLE_MAPS_EMBED_URL,
-  SITE_NAME,
-  TELEPHONE_E164,
 } from "@/lib/site";
 
 const CATEGORY_LINKS = [
@@ -29,8 +27,9 @@ export async function generateMetadata({ params }) {
   const place = getDistrictBySlug(district);
   if (!place) return { title: "Delivery" };
   return pageMetadata({
-    title: place.title,
-    description: place.description,
+    title: `Delivery enquiries for ${place.name} | Maran Farms`,
+    description: `Contact Maran Farms to ask about availability, delivery charges and timing for ${place.name}.`,
+    noindex: place.slug !== "karur",
     path: `/delivery/${place.slug}`,
   });
 }
@@ -45,62 +44,28 @@ export default async function DistrictPage({ params }) {
     { name: `Delivery in ${place.name}`, href: `/delivery/${place.slug}` },
   ];
 
-  const areaSchema = {
-    "@context": "https://schema.org",
-    "@type": "WebPage",
-    name: place.title,
-    description: place.description,
-    about: {
-      "@type": "AdministrativeArea",
-      name: `${place.name}, Tamil Nadu`,
-    },
-    provider: {
-      "@type": "LocalBusiness",
-      name: SITE_NAME,
-      telephone: TELEPHONE_E164,
-      areaServed: `${place.name}, Tamil Nadu`,
-    },
-  };
-
   return (
     <>
       <JsonLd data={breadcrumbJsonLd(crumbs)} />
-      <JsonLd data={areaSchema} />
-      <div className="container-farm max-w-3xl pt-24 pb-24 md:pt-28 md:pb-20">
+      <div className="container-farm max-w-3xl pt-[calc(6rem+env(safe-area-inset-top,0px))] pb-24 md:pt-28 md:pb-20">
         <Breadcrumbs items={crumbs} />
         <p className="text-eyebrow mt-8 text-farm-green">
           {place.slug === "karur" ? "Our farm · Karur" : "Delivery · Tamil Nadu"}
         </p>
         <h1 className="font-heading mt-2 text-[1.65rem] leading-tight text-farm-green-dark md:text-4xl">
-          {place.slug === "karur"
-            ? "Farm-gate pickup in Karur"
-            : `Farm delivery in ${place.name}`}
+          {place.slug === "karur" ? "Visit Maran Farms in Karur" : `Delivery enquiries for ${place.name}`}
         </h1>
         <TamilCaption className="mt-2">{place.tamilName}</TamilCaption>
-        <p className="mt-3 text-sm font-medium text-farm-accent">
-          {place.focus}
+        <p className="mt-5 leading-relaxed text-farm-sage">
+          Share your PIN code on WhatsApp to confirm delivery, charges and availability.
+          {place.slug === "karur" && " Message us before visiting the farm in Pallamaruthapatti."}
         </p>
-
-        <div className="mt-8 space-y-4">
-          {place.body.map((para) => (
-            <p key={para.slice(0, 40)} className="leading-relaxed text-farm-sage">
-              {para}
-            </p>
-          ))}
-        </div>
+        <a href={getGenericInquiryUrl()} target="_blank" rel="noopener noreferrer" className="focus-ring mt-4 inline-flex min-h-11 items-center rounded-full bg-farm-green px-5 font-semibold text-white">
+          Check delivery on WhatsApp
+        </a>
 
         {place.slug === "karur" ? (
           <div className="mt-10 overflow-hidden rounded-[2rem] border border-farm-green-dark/8 bg-farm-warm shadow-soft">
-            <div className="relative aspect-[16/10] min-h-[220px]">
-              <iframe
-                title={`${SITE_NAME}, ${FARM_ADDRESS_SHORT}`}
-                src={GOOGLE_MAPS_EMBED_URL}
-                loading="lazy"
-                referrerPolicy="no-referrer-when-downgrade"
-                className="absolute inset-0 size-full border-0 contrast-[1.04] grayscale-[18%]"
-                allowFullScreen
-              />
-            </div>
             <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-4 sm:px-5">
               <p className="min-w-0 text-sm text-farm-sage">{FARM_ADDRESS_SHORT}</p>
               <a

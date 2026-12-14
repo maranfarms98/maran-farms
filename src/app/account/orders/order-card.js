@@ -28,8 +28,7 @@ export function OrderCard({ order, onCancelled }) {
         if (!res.ok) continue;
         const { product } = await res.json();
         if (!product || product.inStock === false) continue;
-        addItem(product, item.quantity);
-        added += 1;
+        if (!addItem(product, item.quantity, "order-history")) added += 1;
       }
       if (added > 0) {
         toast(`Added ${added} item${added === 1 ? "" : "s"} back to your cart`);

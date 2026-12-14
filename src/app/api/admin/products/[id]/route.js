@@ -1,3 +1,4 @@
+import { revalidateTag } from "next/cache";
 import { NextResponse } from "next/server";
 import { withAdmin } from "@/lib/api/with-admin";
 import { applyFieldMap } from "@/lib/api/field-map";
@@ -56,6 +57,7 @@ export const PATCH = withAdmin(async (request, { params }) => {
     await replaceStorageObject(previousImage, body.image);
   }
 
+  revalidateTag("catalog", "max");
   return NextResponse.json({ product: data });
 });
 
@@ -78,5 +80,6 @@ export const DELETE = withAdmin(async (_request, { params }) => {
 
   await deleteStorageObject(existing?.image);
 
+  revalidateTag("catalog", "max");
   return NextResponse.json({ success: true });
 });

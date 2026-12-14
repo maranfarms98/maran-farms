@@ -12,7 +12,7 @@ export async function GET() {
   const supabase = requireSupabaseAdminClient();
   const { data, error } = await supabase
     .from("orders")
-    .select("*")
+    .select("id, created_at, total, status, items, address")
     .eq("profile_id", session.id)
     .order("created_at", { ascending: false });
 
@@ -21,5 +21,5 @@ export async function GET() {
     return NextResponse.json({ error: "Failed to load orders" }, { status: 500 });
   }
 
-  return NextResponse.json({ orders: data });
+  return NextResponse.json({ orders: data }, { headers: { "Cache-Control": "private, no-store" } });
 }

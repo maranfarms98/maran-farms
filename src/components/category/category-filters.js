@@ -10,7 +10,7 @@ const SPECIAL_FILTERS = [
   { id: "limited", label: "Limited Stock", tamil: "குறிப்பிட்ட அளவு" },
 ];
 
-const SORT_OPTIONS = [
+export const SORT_OPTIONS = [
   { value: "relevance", label: "Default Relevance" },
   { value: "price-asc", label: "Price Low→High" },
   { value: "price-desc", label: "Price High→Low" },

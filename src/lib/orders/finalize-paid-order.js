@@ -1,3 +1,4 @@
+import { revalidateTag } from "next/cache";
 import { sendOrderPaidEmails } from "@/lib/emails/send-order-emails";
 import { decrementStock } from "@/lib/orders/decrement-stock";
 
@@ -76,6 +77,8 @@ export async function finalizePaidOrder(supabase, orderId, extras = {}) {
       });
     }
   }
+
+  revalidateTag("catalog", "max");
 
   // Fire-and-forget — never block or fail the paid transition.
   void sendOrderPaidEmails(updated).catch((err) =>

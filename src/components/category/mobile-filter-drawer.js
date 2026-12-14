@@ -16,21 +16,21 @@ export function MobileFilterDrawer({
   resultCount,
 }) {
   return (
-    <Drawer open={open} onClose={onClose} placement="bottom">
+    <Drawer open={open} onClose={onClose} placement="bottom" label="Product filters">
       <div className="flex items-center justify-between border-b border-farm-green-dark/8 px-5 py-4">
         <h2 className="font-heading text-xl text-farm-green-dark">
           Filters & Sort
         </h2>
         <button
           type="button"
-          aria-label="Close"
+          aria-label="Close product filters"
           className="focus-ring flex size-11 items-center justify-center rounded-full hover:bg-farm-accent-light"
           onClick={onClose}
         >
           <X className="size-5" />
         </button>
       </div>
-      <div className="flex-1 overflow-y-auto p-5">
+      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-5">
         <CategoryFilters
           search={search}
           setSearch={setSearch}

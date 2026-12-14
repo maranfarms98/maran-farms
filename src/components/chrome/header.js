@@ -187,7 +187,7 @@ export function Header({ categories = [] }) {
   const [cartPulse, setCartPulse] = useState(false);
   const [menuPath, setMenuPath] = useState(pathname);
   const catalogRef = useRef(null);
-  const { itemCount, pulse, setOrderDrawerOpen, hydrated } = useCart();
+  const { uniqueCount, pulse, setOrderDrawerOpen, hydrated } = useCart();
   const prevPulse = useRef(pulse);
   const motionAllowed = useMotionAllowed();
 
@@ -352,7 +352,7 @@ export function Header({ categories = [] }) {
           <motion.button
             type="button"
             onClick={() => setOrderDrawerOpen(true)}
-            aria-label={`Cart, ${hydrated ? itemCount : 0} ${itemCount === 1 ? "item" : "items"}`}
+            aria-label={`Cart, ${hydrated ? uniqueCount : 0} ${uniqueCount === 1 ? "product" : "products"}`}
             animate={
               cartPulse && motionAllowed
                 ? { scale: [1, 1.08, 1], y: [0, -2, 0] }
@@ -360,7 +360,7 @@ export function Header({ categories = [] }) {
             }
             transition={{ duration: 0.4 }}
             className={`focus-ring inline-flex h-11 items-center gap-2 rounded-full px-3 text-sm font-semibold sm:px-3.5 ${
-              itemCount > 0
+              uniqueCount > 0
                 ? "bg-farm-accent text-white"
                 : transparent
                   ? "bg-white/15 text-white backdrop-blur-sm"
@@ -369,9 +369,9 @@ export function Header({ categories = [] }) {
           >
             <span className="relative">
               <ShoppingBag className="size-5" />
-              {hydrated && itemCount > 0 && (
+              {hydrated && uniqueCount > 0 && (
                 <span className="absolute -top-2 -right-2 flex h-4 min-w-4 items-center justify-center rounded-full bg-white px-1 text-[0.65rem] font-bold text-farm-accent">
-                  {itemCount}
+                  {uniqueCount}
                 </span>
               )}
             </span>
@@ -404,6 +404,7 @@ export function Header({ categories = [] }) {
         open={mobileOpen}
         onClose={() => setMobileOpen(false)}
         placement="right"
+        label="Menu"
       >
         <div className="flex items-center justify-between border-b border-farm-green-dark/8 px-5 py-4">
           <span className="font-heading text-lg text-farm-green-dark">

@@ -1,8 +1,11 @@
-import { formatPrice, pluralizeUnit } from "./format";
-import { WHATSAPP_NUMBER } from "./site";
+import { formatPrice, pluralizeUnit } from "./format.js";
+import { WHATSAPP_NUMBER } from "./site.js";
 
-function waUrl(text) {
-  return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`;
+import { orderUnit, pricePaise } from "./catalog-order.js";
+import { toWhatsAppE164 } from "./phone.js";
+
+export function waUrl(text) {
+  return `https://wa.me/${toWhatsAppE164(WHATSAPP_NUMBER)}?text=${encodeURIComponent(text)}`;
 }
 
 export function getGenericInquiryUrl() {
@@ -21,28 +24,21 @@ export function getOrderInquiryUrl(orderId) {
   return waUrl(`Hello Maran Farms! I have a question about order ${orderId}.`);
 }
 
-export function getProductOrderUrl(product, quantity) {
-  const unit = pluralizeUnit(
-    product.minOrderUnit || product.unit.replace("per ", ""),
-    quantity,
-  );
-  const text = `Hello Maran Farms! I'd like to order:\n\n• ${product.name} × ${quantity} ${unit}\n\nPlease confirm availability and delivery.`;
-  return waUrl(text);
-}
-
-export function getCartOrderUrl(lines, total) {
-  const itemLines = lines
-    .map((line) => {
-      const unit = pluralizeUnit(
-        line.product.minOrderUnit || line.product.unit.replace("per ", ""),
-        line.quantity,
-      );
-      return `• ${line.product.name} — ${line.quantity} ${unit} × ${formatPrice(line.product.price)} = ${formatPrice(line.product.price * line.quantity)}`;
-    })
-    .join("\n");
-
-  const text = `🌾 New Order — Maran Farms\n\n${itemLines}\n\nTotal: ${formatPrice(total)}\n\nPlease confirm availability, delivery timeline, and final billing.`;
-  return waUrl(text);
+export function buildOrderDraft(lines, pin = "") {
+  let subtotalPaise = 0;
+  const items = lines.map(({ product, quantity }) => {
+    const paise = pricePaise(product.price);
+    const amount = paise * quantity;
+    subtotalPaise += amount;
+    return `• ${product.name} — ${quantity} ${orderUnit(product, quantity)} × ${formatPrice(paise / 100)} = ${formatPrice(amount / 100)}`;
+  });
+  const location = /^\d{6}$/.test(pin) ? `Delivery PIN: ${pin}` : "Please ask me for my delivery PIN code.";
+  return [
+    "Hello Maran Farms! I'd like to check delivery and order:",
+    items.join("\n"),
+    `Items subtotal: ${formatPrice(subtotalPaise / 100)}`,
+    `${location} Please confirm availability, delivery fee, ETA and final amount.`,
+  ].join("\n\n");
 }
 
 /** Prefill a confirmation message for a phone order (admin sends manually). */

@@ -57,7 +57,7 @@ export default function PrivacyPolicyPage() {
   return (
     <>
       <JsonLd data={breadcrumbJsonLd(crumbs)} />
-      <article className="container-farm max-w-3xl pt-24 pb-24 md:pt-28 md:pb-20">
+      <article className="container-farm max-w-3xl pt-[calc(6rem+env(safe-area-inset-top,0px))] pb-24 md:pt-28 md:pb-20">
         <Breadcrumbs items={crumbs} />
         <p className="text-eyebrow mt-8 text-farm-sage">Legal</p>
         <h1 className="font-heading mt-2 text-[1.65rem] leading-tight text-farm-green-dark md:text-4xl">
@@ -83,7 +83,7 @@ export default function PrivacyPolicyPage() {
             <P>
               {SITE_NAME} is a family-owned farm based at {FARM_ADDRESS_LINE}.
               We sell Napier grass, day-old chicks, and small pets, with
-              delivery across Tamil Nadu.
+              delivery arrangements confirmed with the farm.
             </P>
             <P>
               For privacy-related questions, contact us at{" "}

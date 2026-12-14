@@ -15,12 +15,12 @@ function publicCatalog(fn, key) {
 }
 
 function mapProduct(row) {
-  const inStock = !row.track_inventory || row.stock_qty > 0;
+  const inStock = !row.track_inventory || row.stock_qty >= (row.min_order || 1);
   return {
     id: row.id,
     name: row.name,
     tamilName: row.tamil_name,
-    price: Number(row.price),
+    price: row.price == null ? null : Number(row.price),
     unit: row.unit,
     tamilUnit: row.tamil_unit,
     minOrder: row.min_order,
@@ -119,4 +119,16 @@ const getRelatedProductsCached = publicCatalog(
 export async function getRelatedProducts(product, limit = 3) {
   if (!product?.categoryId || !product?.id) return [];
   return getRelatedProductsCached(product.categoryId, product.id, limit);
+}
+
+// Cart review bypasses the shared catalog cache and distinguishes a missing SKU from a fetch failure.
+export async function getCartProducts(ids) {
+  const supabase = getSupabaseServerClient();
+  if (!supabase) throw new Error("Catalog unavailable");
+  const { data, error } = await supabase
+    .from("products")
+    .select(PRODUCT_SELECT)
+    .in("id", ids);
+  if (error) throw error;
+  return data.map(mapProduct);
 }

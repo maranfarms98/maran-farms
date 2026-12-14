@@ -1,6 +1,5 @@
 import { Outfit, Playfair_Display } from "next/font/google";
-import { Analytics } from "@vercel/analytics/next";
-import { SpeedInsights } from "@vercel/speed-insights/next";
+import { StorefrontAnalytics } from "@/components/seo/storefront-analytics";
 import { Providers } from "@/components/chrome/providers";
 import { JsonLd } from "@/components/seo/json-ld";
 import { getAllCategories } from "@/data/categories";
@@ -31,6 +30,8 @@ const homeOg = {
   type: "website",
   images: [{ url: "/images/home-hero.jpg", alt: HOME_TITLE }],
 };
+
+export const viewport = { viewportFit: "cover" };
 
 export const metadata = {
   metadataBase: new URL(getSiteUrl()),
@@ -67,8 +68,7 @@ export default async function RootLayout({ children }) {
         <JsonLd data={websiteJsonLd()} />
         <JsonLd data={localBusinessJsonLd()} />
         <Providers categories={categories}>{children}</Providers>
-        <Analytics />
-        <SpeedInsights />
+        <StorefrontAnalytics />
       </body>
     </html>
   );

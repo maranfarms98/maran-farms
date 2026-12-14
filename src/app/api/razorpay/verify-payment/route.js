@@ -3,6 +3,7 @@ import crypto from "crypto";
 import Razorpay from "razorpay";
 import { getSessionFromCookies } from "@/lib/auth/session";
 import { requireSupabaseAdminClient } from "@/lib/supabase/admin";
+import { getRazorpayConfig } from "@/lib/orders/razorpay-config";
 import { finalizePaidOrder } from "@/lib/orders/finalize-paid-order";
 
 function signaturesMatch(expectedHex, provided) {
@@ -20,7 +21,7 @@ export async function POST(request) {
   }
 
   const { dbOrderId, razorpayOrderId, razorpayPaymentId, razorpaySignature } =
-    await request.json();
+    await request.json().catch(() => ({})) ?? {};
 
   if (!dbOrderId || !razorpayOrderId || !razorpayPaymentId || !razorpaySignature) {
     return NextResponse.json(
@@ -29,9 +30,12 @@ export async function POST(request) {
     );
   }
 
+  const config = getRazorpayConfig();
+  if (!config) return NextResponse.json({ error: "Online payment is unavailable in this environment." }, { status: 503 });
+
   const body = `${razorpayOrderId}|${razorpayPaymentId}`;
   const expectedSignature = crypto
-    .createHmac("sha256", process.env.RAZORPAY_KEY_SECRET)
+    .createHmac("sha256", config.keySecret)
     .update(body)
     .digest("hex");
 
@@ -64,19 +68,23 @@ export async function POST(request) {
 
   try {
     const razorpay = new Razorpay({
-      key_id: process.env.RAZORPAY_KEY_ID,
-      key_secret: process.env.RAZORPAY_KEY_SECRET,
+      key_id: config.keyId,
+      key_secret: config.keySecret,
     });
-    const razorpayOrder = await razorpay.orders.fetch(razorpayOrderId);
+    const payment = await razorpay.payments.fetch(razorpayPaymentId);
     const expectedPaise = Math.round(Number(order.total) * 100);
     if (
-      Number(razorpayOrder.amount) !== expectedPaise ||
-      razorpayOrder.currency !== "INR"
+      payment.order_id !== razorpayOrderId ||
+      Number(payment.amount) !== expectedPaise ||
+      payment.currency !== "INR"
     ) {
       return NextResponse.json(
         { error: "Payment verification failed" },
         { status: 400 },
       );
+    }
+    if (payment.status !== "captured") {
+      return NextResponse.json({ error: "Payment is awaiting confirmation. Check again before attempting another payment." }, { status: 409 });
     }
   } catch (err) {
     console.error("[verify-payment] razorpay fetch", err);

@@ -10,7 +10,6 @@ import { Header } from "@/components/chrome/header";
 import { Footer } from "@/components/chrome/footer";
 import { OrderBar } from "@/components/chrome/order-bar";
 import { WhatsAppFAB } from "@/components/chrome/whatsapp-fab";
-import { SplashScreen } from "@/components/chrome/splash-screen";
 import { LoginModal } from "@/components/auth/login-modal";
 import { useViewportHeightSync } from "@/hooks/use-media";
 import { useNavigationPending } from "@/hooks/use-navigation-pending";
@@ -32,12 +31,7 @@ export function Providers({ children, categories = [] }) {
           <FavoritesProvider>
             <CartProvider>
               <ViewportHeightSync />
-              {!isAdminRoute && (
-                <>
-                  <SplashScreen />
-                  <Header categories={categories} />
-                </>
-              )}
+              {!isAdminRoute && <Header categories={categories} />}
               <main className={isAdminRoute ? "flex-1" : "flex min-h-vvh flex-1 flex-col"}>
                 {children}
               </main>

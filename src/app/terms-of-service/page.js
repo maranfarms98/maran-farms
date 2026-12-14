@@ -24,9 +24,9 @@ export const metadata = pageMetadata({
   path: "/terms-of-service",
 });
 
-function Section({ title, children }) {
+function Section({ id, title, children }) {
   return (
-    <section>
+    <section id={id} className="scroll-mt-24">
       <h2 className="font-heading mt-10 text-2xl text-farm-green-dark md:text-3xl">
         {title}
       </h2>
@@ -57,7 +57,7 @@ export default function TermsOfServicePage() {
   return (
     <>
       <JsonLd data={breadcrumbJsonLd(crumbs)} />
-      <article className="container-farm max-w-3xl pt-24 pb-24 md:pt-28 md:pb-20">
+      <article className="container-farm max-w-3xl pt-[calc(6rem+env(safe-area-inset-top,0px))] pb-24 md:pt-28 md:pb-20">
         <Breadcrumbs items={crumbs} />
         <p className="text-eyebrow mt-8 text-farm-sage">Legal</p>
         <h1 className="font-heading mt-2 text-[1.65rem] leading-tight text-farm-green-dark md:text-4xl">
@@ -84,7 +84,7 @@ export default function TermsOfServicePage() {
             <P>
               {SITE_NAME} is a family-owned farm based at {FARM_ADDRESS_LINE}.
               We sell Napier grass and plants, day-old chicks and birds, and
-              small pets, with delivery across Tamil Nadu.
+              small pets. Contact us for delivery availability.
             </P>
             <P>
               Questions:{" "}
@@ -131,7 +131,7 @@ export default function TermsOfServicePage() {
                 to that order.
               </Li>
               <Li>
-                Online payments are processed by Razorpay. We do not store your
+                Where available, online payments are processed by Razorpay. We do not store your
                 card or UPI credentials.
               </Li>
               <Li>
@@ -147,12 +147,11 @@ export default function TermsOfServicePage() {
             </Ul>
           </Section>
 
-          <Section title="Delivery">
+          <Section id="delivery" title="Delivery">
             <P>
-              We deliver across Tamil Nadu where logistics allow. Delivery
+              Delivery is confirmed by PIN code. Delivery
               timing depends on product type (for example live chicks or
-              plants), your district, and transport conditions. Exact
-              schedules are confirmed after the order is accepted.
+              plants), your district, and transport conditions. Share your PIN code on WhatsApp so we can confirm delivery availability, charges and timing before you order.
             </P>
             <P>
               Provide a reachable phone number and a clear delivery address.
@@ -161,7 +160,7 @@ export default function TermsOfServicePage() {
             </P>
           </Section>
 
-          <Section title="Live animals and plants">
+          <Section title="Care after delivery">
             <P>
               Chicks, birds, and pets require suitable housing, feed, and care.
               Plants and fodder cuttings need appropriate planting and

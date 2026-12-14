@@ -1,13 +1,12 @@
 import { GENERIC_DESCRIPTION } from "@/data/constants";
+import { orderRules, orderUnit } from "@/lib/catalog-order";
 import { formatPrice } from "@/lib/format";
 import { getSiteUrl, SITE_NAME, toAbsoluteUrl } from "@/lib/site";
 
 export const HOME_TITLE =
   "Maran Farms | Napier Grass, Day-Old Chicks & Small Pets — Karur, Tamil Nadu";
 export const HOME_DESCRIPTION =
-  "Maran Farms in Pallamaruthapatti, Karur grows Napier grass sticks, farm-fresh day-old chicks, and small pets. Order on WhatsApp for delivery across Tamil Nadu.";
-export const HOME_H1 =
-  "Napier Plants, Farm-Fresh Chicks & Small Pets — Delivered Across Tamil Nadu";
+  "Maran Farms in Pallamaruthapatti, Karur grows Napier grass sticks, farm-fresh day-old chicks, and small pets. Ask about delivery and availability on WhatsApp.";
 
 export const DEFAULT_OG_IMAGE = "/images/logo.png";
 
@@ -32,9 +31,9 @@ export function productMetaDescription(product, guide) {
 }
 
 export function productPageTitle(product) {
-  const price = formatPrice(product.price);
-  const unit = product.unit ? ` ${product.unit}` : "";
-  return `${product.name} – ${price}${unit} | Maran Farms, Karur`;
+  const { paise } = orderRules(product);
+  const price = paise ? ` – ${formatPrice(paise / 100)} per ${orderUnit(product, 1)}` : "";
+  return `${product.name}${price} | Maran Farms, Karur`;
 }
 
 export function categoryPageTitle(category) {

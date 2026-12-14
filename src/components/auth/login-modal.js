@@ -35,7 +35,7 @@ export function LoginModal() {
   }, [login, closeLogin]);
 
   return (
-    <Drawer open={loginModalOpen} onClose={handleClose} placement="bottom">
+    <Drawer open={loginModalOpen} onClose={handleClose} placement="bottom" label="Sign in">
       <div className="flex items-start justify-between gap-3 border-b border-farm-green-dark/8 p-5">
         <div className="min-w-0">
           <h2 className="font-heading text-2xl text-farm-green-dark">

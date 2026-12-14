@@ -30,7 +30,8 @@ export function AuthProvider({ children }) {
   }, []);
 
   useEffect(() => {
-    refresh();
+    const initial = window.setTimeout(refresh, 0);
+    return () => window.clearTimeout(initial);
   }, [refresh]);
 
   const setSession = useCallback((sessionUser) => {

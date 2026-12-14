@@ -387,3 +387,7 @@ a,
     animation: none !important;
   }
 }
+
+:lang(ta) {
+  font-family: "Noto Sans Tamil", "Tamil Sangam MN", Latha, system-ui, sans-serif;
+}

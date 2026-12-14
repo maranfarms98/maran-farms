@@ -16,6 +16,10 @@ function useMediaQuery(query) {
   return matches;
 }
 
+export function useDesktopPointer() {
+  return useMediaQuery("(min-width: 1024px) and (hover: hover) and (pointer: fine)");
+}
+
 export function useReducedMotion() {
   return useMediaQuery("(prefers-reduced-motion: reduce)");
 }

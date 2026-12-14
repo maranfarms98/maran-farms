@@ -1,7 +1,8 @@
 "use client";
 
-import Image from "next/image";
+import { CatalogImage } from "@/components/ui/catalog-image";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { ArrowUpRight } from "lucide-react";
 import { motion } from "framer-motion";
@@ -25,10 +26,9 @@ function toPaths(categories) {
       slug: cat.slug,
       name: cat.name,
       tamilName: cat.tamilName,
-      image: cat.heroImage || cat.image || null,
+      image: cat.heroImage || cat.image || "/images/home-hero.jpg",
       line: shortLine(cat.description, "View products"),
-    }))
-    .filter((path) => path.image);
+    }));
 }
 
 function PathPanel({ path, isActive, showDivider, motionAllowed, onActivate }) {
@@ -37,7 +37,7 @@ function PathPanel({ path, isActive, showDivider, motionAllowed, onActivate }) {
       href={`/category/${path.slug}`}
       onMouseEnter={onActivate}
       onFocus={onActivate}
-      className="group relative min-w-0 overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f0d2a8] focus-visible:ring-inset"
+      className="group relative h-full min-w-0 overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#f0d2a8] focus-visible:ring-inset"
       style={{
         flexGrow: isActive ? 2.35 : 1,
         flexBasis: 0,
@@ -51,7 +51,7 @@ function PathPanel({ path, isActive, showDivider, motionAllowed, onActivate }) {
         animate={motionAllowed ? { scale: isActive ? 1.06 : 1.02 } : undefined}
         transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
       >
-        <Image
+        <CatalogImage
           src={path.image}
           alt={categoryImageAlt(path.name)}
           fill
@@ -106,11 +106,10 @@ function PathPanel({ path, isActive, showDivider, motionAllowed, onActivate }) {
 }
 
 export function HarvestPaths({ categories = [] }) {
+  const router = useRouter();
   const paths = toPaths(categories);
   const motionAllowed = useMotionAllowed();
   const [active, setActive] = useState(0);
-
-  if (!paths.length) return null;
 
   return (
     <section
@@ -118,72 +117,60 @@ export function HarvestPaths({ categories = [] }) {
       className="relative scroll-mt-24 overflow-hidden bg-farm-green-dark"
       aria-labelledby="harvest-paths-heading"
     >
-      <div className="container-farm pt-10 pb-6 md:pt-12 md:pb-8">
+      <div className="container-farm pt-5 pb-3 md:pt-12 md:pb-8">
         <MotionReveal>
-          <p className="text-eyebrow text-[#f0d2a8]">Our Categories</p>
+          <p className="text-eyebrow hidden text-[#f0d2a8] lg:block">Our Categories</p>
           <h2
             id="harvest-paths-heading"
-            className="font-heading text-section mt-3 max-w-xl font-semibold text-white"
+            className="font-heading max-w-xl text-xl font-semibold text-white md:text-section lg:mt-3"
           >
-            Browse what we grow
+            <span className="lg:hidden">Shop by category</span>
+            <span className="hidden lg:inline">Browse what we grow</span>
           </h2>
-          <TamilCaption tone="light" className="mt-2">
+          <TamilCaption tone="light" className="mt-2 hidden md:block">
             எங்கள் வகைகள்
           </TamilCaption>
         </MotionReveal>
       </div>
 
-      {/* Desktop: expanding full-bleed panels */}
-      <div
-        className="hidden h-[min(56vh,480px)] w-full md:flex"
-        onMouseLeave={() => setActive(0)}
-      >
-        {paths.map((path, i) => (
-          <PathPanel
-            key={path.slug}
-            path={path}
-            isActive={active === i}
-            showDivider={i > 0}
-            motionAllowed={motionAllowed}
-            onActivate={() => setActive(i)}
-          />
-        ))}
-      </div>
-
-      {/* Mobile: horizontal snap gallery */}
-      <div className="flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 py-1 pb-6 md:hidden [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-        {paths.map((path) => (
-          <Link
-            key={path.slug}
-            href={`/category/${path.slug}`}
-            className="relative h-[min(42vh,22rem)] w-[min(78vw,19rem)] shrink-0 snap-start overflow-hidden rounded-[1.25rem] border border-farm-green-dark/10"
-          >
-            <Image
-              src={path.image}
-              alt={categoryImageAlt(path.name)}
-              fill
-              className="object-cover"
-              sizes="82vw"
+      {paths.length > 0 ? <>
+        <div
+          className="hidden h-[min(56vh,480px)] w-full md:flex"
+          onMouseLeave={() => setActive(0)}
+        >
+          {paths.map((path, i) => (
+            <PathPanel
+              key={path.slug}
+              path={path}
+              isActive={active === i}
+              showDivider={i > 0}
+              motionAllowed={motionAllowed}
+              onActivate={() => setActive(i)}
             />
-            <div className="absolute inset-0 bg-gradient-to-t from-farm-green-dark/90 via-farm-green-dark/30 to-transparent" />
-            <div className="absolute inset-x-0 bottom-0 flex flex-col p-5">
-              <span className="font-heading text-xl font-semibold text-white sm:text-2xl">
-                {path.name}
-              </span>
-              <span className="mt-1 text-sm italic text-[#f0d2a8]" lang="ta">
-                {path.tamilName}
-              </span>
-              <p className="mt-2 line-clamp-3 text-sm leading-relaxed text-white/85">
-                {path.line}
-              </p>
-              <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-[#f0d2a8]">
-                Explore
-                <ArrowUpRight className="size-4" />
-              </span>
-            </div>
-          </Link>
-        ))}
-      </div>
+          ))}
+        </div>
+        <div className="container-farm grid grid-cols-3 gap-2 pb-5 md:hidden">
+          {paths.map((path) => (
+            <Link
+              key={path.slug}
+              href={`/category/${path.slug}`}
+              className="focus-ring relative flex min-w-0 min-h-24 items-end overflow-hidden rounded-xl"
+            >
+              <CatalogImage
+                src={path.image}
+                alt={categoryImageAlt(path.name)}
+                fill
+                className="object-cover"
+                sizes="33vw"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-farm-green-dark/90 via-farm-green-dark/30 to-transparent" />
+              <div className="relative w-full bg-farm-green-dark/70 p-2">
+                <span className="block text-xs font-semibold text-white">{path.name}</span>
+              </div>
+            </Link>
+          ))}
+        </div>
+      </> : <p className="container-farm pb-5 text-white">The catalog is temporarily unavailable. <button type="button" className="focus-ring min-h-11 underline" onClick={() => router.refresh()}>Retry catalog</button></p>}
     </section>
   );
 }

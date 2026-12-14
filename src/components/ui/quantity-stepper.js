@@ -1,87 +1,47 @@
 "use client";
 
-import { Check, Minus, Plus } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useId } from "react";
+import { Minus, Plus } from "lucide-react";
+import { quantityError } from "@/lib/catalog-order";
 
-export function QuantityStepper({
-  value,
-  onChange,
-  min = 0,
-  compact = false,
-  className = "",
-}) {
-  const [justAdded, setJustAdded] = useState(false);
-
-  useEffect(() => {
-    if (!justAdded) return;
-    const t = window.setTimeout(() => setJustAdded(false), 600);
-    return () => window.clearTimeout(t);
-  }, [justAdded]);
-
-  if (compact && value === 0) {
-    return (
-      <button
-        type="button"
-        onClick={(e) => {
-          e.preventDefault();
-          e.stopPropagation();
-          onChange(Math.max(1, min || 1));
-          setJustAdded(true);
-        }}
-        className={`focus-ring inline-flex h-11 w-full min-w-0 items-center justify-center gap-1.5 rounded-full bg-farm-accent px-3 text-button font-semibold text-white transition hover:bg-farm-accent-dark ${className}`}
-      >
-        {justAdded ? (
-          <Check className="animate-check-success size-4" />
-        ) : (
-          <Plus className="size-4" />
-        )}
-        Add
-      </button>
-    );
-  }
+export function QuantityStepper({ value, onChange, rules, label = "Quantity", stretchDesktop = false }) {
+  const errorId = useId();
+  const error = quantityError(value, rules);
+  const quantity = error ? rules.min : Number(value);
 
   return (
-    <div
-      className={`inline-flex h-11 w-full items-center justify-between rounded-full border border-farm-green-dark/10 bg-white ${className}`}
-      onClick={(e) => {
-        e.preventDefault();
-        e.stopPropagation();
-      }}
-    >
-      <button
-        type="button"
-        aria-label="Decrease quantity"
-        className="focus-ring flex size-11 items-center justify-center rounded-full text-farm-green transition hover:bg-farm-accent-light"
-        onClick={() => onChange(Math.max(0, value - 1))}
-      >
-        <Minus className="size-4" />
-      </button>
-      <input
-        type="number"
-        min={0}
-        value={value}
-        aria-label="Quantity"
-        className="h-11 w-12 border-0 bg-transparent text-center text-sm font-semibold text-farm-green-dark outline-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
-        onChange={(e) => {
-          const n = parseInt(e.target.value, 10);
-          onChange(Number.isNaN(n) ? 0 : Math.max(0, n));
-        }}
-      />
-      <button
-        type="button"
-        aria-label="Increase quantity"
-        className="focus-ring flex size-11 items-center justify-center rounded-full text-farm-green transition hover:bg-farm-accent-light"
-        onClick={() => {
-          if (value === 0) setJustAdded(true);
-          onChange(value + 1);
-        }}
-      >
-        {justAdded && value > 0 ? (
-          <Check className="animate-check-success size-4 text-farm-green" />
-        ) : (
-          <Plus className="size-4" />
-        )}
-      </button>
+    <div className="min-w-0">
+      <div className={`inline-flex h-11 max-w-full items-center rounded-full border border-farm-green-dark/15 bg-white ${stretchDesktop ? "lg:flex lg:w-full" : ""}`}>
+        <button
+          type="button"
+          aria-label={`Decrease ${label.toLowerCase()}`}
+          disabled={!!error || quantity <= rules.min}
+          className="focus-ring flex size-11 shrink-0 items-center justify-center rounded-full text-farm-green disabled:opacity-40"
+          onClick={() => onChange(String(quantity - rules.step))}
+        >
+          <Minus className="size-4" aria-hidden />
+        </button>
+        <input
+          type="text"
+          inputMode="numeric"
+          value={value}
+          aria-label={label}
+          aria-invalid={!!error}
+          aria-describedby={error ? errorId : undefined}
+          className={`focus-ring h-11 w-16 min-w-0 rounded-md bg-transparent text-center text-sm font-semibold text-farm-green-dark ${stretchDesktop ? "lg:flex-1" : ""}`}
+          onChange={(event) => onChange(event.target.value)}
+        />
+        <button
+          type="button"
+          aria-label={`Increase ${label.toLowerCase()}`}
+          disabled={!!error || quantity + rules.step > rules.max}
+          className="focus-ring flex size-11 shrink-0 items-center justify-center rounded-full text-farm-green disabled:opacity-40"
+          onClick={() => onChange(String(quantity + rules.step))}
+        >
+          <Plus className="size-4" aria-hidden />
+        </button>
+      </div>
+      {error && <p id={errorId} role="status" className="mt-1 text-sm text-farm-accent-dark">{error}</p>}
     </div>
   );
 }

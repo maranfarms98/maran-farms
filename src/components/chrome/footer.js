@@ -2,9 +2,7 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { ArrowUpRight, Leaf, MapPin, MessageCircle } from "lucide-react";
-import { useState } from "react";
-import { useToast } from "@/context/toast-context";
+import { Leaf, MapPin, MessageCircle } from "lucide-react";
 import {
   CONTACT_EMAIL,
   FARM_ADDRESS_LINE,
@@ -19,19 +17,9 @@ import { DISTRICTS } from "@/data/districts";
 import { getGenericInquiryUrl } from "@/lib/whatsapp";
 import { TamilCaption } from "@/components/ui/tamil-caption";
 import { InstagramIcon } from "@/components/ui/instagram-icon";
-import { MotionReveal } from "@/components/motion/motion-reveal";
 
 export function Footer({ categories = [] }) {
-  const [email, setEmail] = useState("");
-  const { toast } = useToast();
   const year = new Date().getFullYear();
-
-  const onSubmit = (e) => {
-    e.preventDefault();
-    if (!email.trim()) return;
-    toast("Thank you! You've subscribed to our farm newsletters.");
-    setEmail("");
-  };
 
   return (
     <footer className="grain-overlay relative overflow-hidden border-t border-[#f0d2a8]/30 bg-dark-diagonal text-farm-green-light">
@@ -45,6 +33,7 @@ export function Footer({ categories = [] }) {
       />
 
       <div className="relative z-10">
+        {/* Newsletter
         <MotionReveal className="container-farm border-b border-white/10 py-12 md:py-16">
           <div className="grid gap-8 md:grid-cols-[1.2fr_1fr] md:items-end">
             <div>
@@ -52,34 +41,10 @@ export function Footer({ categories = [] }) {
               <h2 className="font-heading mt-3 text-section text-white">
                 Stay connected with our fresh farm harvests.
               </h2>
-              <p className="mt-3 max-w-md text-farm-green-light/75">
-                Occasional notes on fodder cycles, chick batches, and farm life
-                from Karur across Tamil Nadu.
-              </p>
             </div>
-            <form onSubmit={onSubmit} className="flex min-w-0 gap-2">
-              <label className="sr-only" htmlFor="newsletter-email">
-                Email
-              </label>
-              <input
-                id="newsletter-email"
-                type="email"
-                required
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="Your email address"
-                className="focus-ring h-14 min-w-0 flex-1 rounded-full border border-white/15 bg-white/10 px-5 text-white placeholder:text-white/45"
-              />
-              <button
-                type="submit"
-                aria-label="Subscribe"
-                className="focus-ring flex size-14 shrink-0 items-center justify-center rounded-full bg-farm-accent text-white transition hover:bg-farm-accent-dark"
-              >
-                <ArrowUpRight className="size-5" />
-              </button>
-            </form>
           </div>
         </MotionReveal>
+        */}
 
         <div className="container-farm grid gap-10 py-10 sm:grid-cols-2 sm:py-14 lg:grid-cols-4">
           <div>
@@ -174,9 +139,6 @@ export function Footer({ categories = [] }) {
               <MessageCircle className="size-4" />
               WhatsApp {WHATSAPP_DISPLAY}
             </a>
-            <p className="mt-4 text-sm text-farm-green-light/70">
-              Social & Trust Proof — 2,000+ followers · 500+ WhatsApp orders
-            </p>
           </div>
         </div>
 
@@ -187,23 +149,29 @@ export function Footer({ categories = [] }) {
             </p>
             <nav
               aria-label="Legal"
-              className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-farm-green-light/55"
+              className="flex flex-wrap items-center gap-x-4 text-sm text-farm-green-light/80"
             >
               <Link
                 href="/privacy-policy"
-                className="focus-ring underline-offset-2 hover:text-farm-ochre hover:underline"
+                className="focus-ring inline-flex min-h-11 items-center underline-offset-2 hover:text-farm-ochre hover:underline"
               >
                 Privacy Policy
               </Link>
               <Link
                 href="/terms-of-service"
-                className="focus-ring underline-offset-2 hover:text-farm-ochre hover:underline"
+                className="focus-ring inline-flex min-h-11 items-center underline-offset-2 hover:text-farm-ochre hover:underline"
               >
                 Terms of Service
               </Link>
               <Link
+                href="/terms-of-service#delivery"
+                className="focus-ring inline-flex min-h-11 items-center underline-offset-2 hover:text-farm-ochre hover:underline"
+              >
+                Delivery terms
+              </Link>
+              <Link
                 href="/data-deletion"
-                className="focus-ring underline-offset-2 hover:text-farm-ochre hover:underline"
+                className="focus-ring inline-flex min-h-11 items-center underline-offset-2 hover:text-farm-ochre hover:underline"
               >
                 Data Deletion
               </Link>

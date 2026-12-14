@@ -1,10 +1,11 @@
 export function formatPrice(price) {
+  if (typeof price !== "number" || !Number.isFinite(price) || price < 0) return "Price unavailable";
   if (Number.isInteger(price)) {
     return `₹${price.toLocaleString("en-IN")}`;
   }
   return `₹${price.toLocaleString("en-IN", {
-    minimumFractionDigits: 1,
-    maximumFractionDigits: 1,
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
   })}`;
 }
 

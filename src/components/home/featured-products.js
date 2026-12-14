@@ -10,7 +10,6 @@ import { useMotionAllowed } from "@/components/motion/motion-provider";
 export function FeaturedProducts({ products = [] }) {
   const scrollerRef = useRef(null);
   const motionAllowed = useMotionAllowed();
-
   if (!products.length) return null;
 
   const scroll = (dir) => {
@@ -54,22 +53,10 @@ export function FeaturedProducts({ products = [] }) {
           </div>
         </div>
 
-        <div className="mt-8 grid grid-cols-2 gap-2.5 sm:gap-3 md:hidden">
-          {products.map((p) => (
-            <ProductCard key={p.id} product={p} teaser />
-          ))}
-        </div>
-
-        <div
-          ref={scrollerRef}
-          className="hide-scrollbar mt-8 hidden snap-x snap-mandatory gap-4 overflow-x-auto px-1 py-2 md:flex"
-        >
-          {products.map((p) => (
-            <div
-              key={p.id}
-              className="w-[min(280px,42vw)] shrink-0 snap-start lg:w-[min(300px,28vw)] xl:w-[min(280px,22vw)]"
-            >
-              <ProductCard product={p} teaser />
+        <div ref={scrollerRef} className="hide-scrollbar mt-8 grid grid-cols-2 gap-3 md:flex md:snap-x md:snap-mandatory md:gap-4 md:overflow-x-auto md:px-1 md:py-2">
+          {products.map((product) => (
+            <div key={product.id} className="min-w-0 md:w-[min(280px,42vw)] md:shrink-0 md:snap-start lg:w-[min(300px,28vw)] xl:w-[min(280px,22vw)]">
+              <ProductCard product={product} teaser />
             </div>
           ))}
         </div>

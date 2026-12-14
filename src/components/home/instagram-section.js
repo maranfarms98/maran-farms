@@ -1,5 +1,6 @@
 "use client";
 
+import { useDesktopPointer, useReducedMotion } from "@/hooks/use-media";
 import { InstagramIcon } from "@/components/ui/instagram-icon";
 import { INSTAGRAM_JOURNEY_POSTS } from "@/data/instagram-posts";
 import { INSTAGRAM_URL } from "@/lib/site";
@@ -8,6 +9,8 @@ import { MotionReveal, StaggerChildren, StaggerItem } from "@/components/motion/
 import { Pressable } from "@/components/motion/pressable";
 
 export function InstagramSection() {
+  const desktop = useDesktopPointer();
+  const reducedMotion = useReducedMotion();
   return (
     <section className="section-pad-sm border-t border-farm-green-dark/8 bg-white">
       <div className="container-farm">
@@ -39,20 +42,13 @@ export function InstagramSection() {
           {INSTAGRAM_JOURNEY_POSTS.map((post) => (
             <StaggerItem key={post.src}>
               <figure>
-                <a
-                  href={INSTAGRAM_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
+                <LazyVideo
+                  src={post.src}
+                  autoPlay={desktop && !reducedMotion}
+                  poster={post.src.replace(/\.mp4$/, ".webp")}
                   title={post.caption}
-                  className="group relative block aspect-square overflow-hidden bg-farm-green-dark"
-                >
-                  <LazyVideo
-                    className="absolute inset-0 size-full object-cover"
-                    src={post.src}
-                    title={post.caption}
-                    aria-label={post.alt}
-                  />
-                </a>
+                  aria-label={post.alt}
+                />
                 <figcaption className="mt-2 line-clamp-2 px-1 text-xs font-medium text-farm-sage">
                   {post.caption}
                 </figcaption>

@@ -1,4 +1,3 @@
-import { DISTRICTS } from "@/data/districts";
 import { INSTAGRAM_JOURNEY_POSTS } from "@/data/instagram-posts";
 import { getProductGuide } from "@/data/product-guides";
 import { canonicalUrl, HOME_DESCRIPTION, productMetaDescription } from "@/lib/seo";
@@ -46,10 +45,6 @@ export function localBusinessJsonLd() {
       addressCountry: FARM_COUNTRY,
     },
     hasMap: GOOGLE_MAPS_URL,
-    areaServed: DISTRICTS.map((d) => ({
-      "@type": "AdministrativeArea",
-      name: `${d.name}, Tamil Nadu`,
-    })),
     sameAs: [INSTAGRAM_URL, GOOGLE_PLACE_URL],
     openingHours: OPENING_HOURS,
   };
@@ -66,31 +61,8 @@ export function productJsonLd(product) {
     sku: product.id,
     brand: { "@type": "Brand", name: SITE_NAME },
     url,
-    offers: {
-      "@type": "Offer",
-      url,
-      priceCurrency: "INR",
-      price: String(product.price),
-      availability: product.inStock
-        ? "https://schema.org/InStock"
-        : "https://schema.org/OutOfStock",
-      itemCondition: "https://schema.org/NewCondition",
-    },
   };
   return node;
-}
-
-export function faqPageJsonLd(faqs = []) {
-  if (!faqs.length) return null;
-  return {
-    "@context": "https://schema.org",
-    "@type": "FAQPage",
-    mainEntity: faqs.map((faq) => ({
-      "@type": "Question",
-      name: faq.q,
-      acceptedAnswer: { "@type": "Answer", text: faq.a },
-    })),
-  };
 }
 
 export function breadcrumbJsonLd(items) {
@@ -113,7 +85,7 @@ export function videoObjectJsonLd() {
     name: post.caption,
     description: post.alt,
     contentUrl: toAbsoluteUrl(post.src),
-    thumbnailUrl: toAbsoluteUrl("/images/home-hero.jpg"),
+    thumbnailUrl: toAbsoluteUrl(post.src.replace(/\.mp4$/, ".webp")),
     publisher: { "@type": "Organization", name: SITE_NAME },
   }));
 }

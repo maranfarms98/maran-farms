@@ -15,6 +15,9 @@ function supabaseImageHost() {
 
 const supabaseHost = supabaseImageHost();
 const isDev = process.env.NODE_ENV === "development";
+// Local `next start` is plain HTTP (including the Network URL). These
+// headers are only safe once the site is actually served over HTTPS.
+const forceHttps = process.env.VERCEL === "1";
 
 const contentSecurityPolicy = [
   "default-src 'self'",
@@ -29,14 +32,18 @@ const contentSecurityPolicy = [
   "base-uri 'self'",
   "form-action 'self'",
   "frame-ancestors 'none'",
-  "upgrade-insecure-requests",
+  ...(forceHttps ? ["upgrade-insecure-requests"] : []),
 ].join("; ");
 
 const securityHeaders = [
-  {
-    key: "Strict-Transport-Security",
-    value: "max-age=63072000; includeSubDomains; preload",
-  },
+  ...(forceHttps
+    ? [
+        {
+          key: "Strict-Transport-Security",
+          value: "max-age=63072000; includeSubDomains; preload",
+        },
+      ]
+    : []),
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "X-Frame-Options", value: "DENY" },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
@@ -51,9 +58,10 @@ const securityHeaders = [
 const nextConfig = {
   reactCompiler: true,
   poweredByHeader: false,
-  // Phone/LAN: open http://<your-mac-ip>:3000 — not 0.0.0.0
-  // Wildcard covers any 192.168.x.x address without hardcoding IPs.
-  allowedDevOrigins: ["192.168.*.*", "127.0.0.1"],
+  // Phone/LAN: open http://<your-mac-ip>:3000 — not 0.0.0.0.
+  // Next matches the hostname only (no scheme or port). `*` is one label,
+  // so 192.168.*.* covers every address on a typical home network.
+  allowedDevOrigins: ["192.168.*.*", "10.*.*.*", "127.0.0.1", "localhost"],
   images: {
     formats: ["image/avif", "image/webp"],
     qualities: [75],

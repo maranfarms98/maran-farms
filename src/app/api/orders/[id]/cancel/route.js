@@ -33,7 +33,8 @@ export async function PATCH(_request, { params }) {
     .update({ status: "cancelled" })
     .eq("id", id)
     .eq("status", "pending")
-    .select()
+    .eq("profile_id", session.id)
+    .select("id, status")
     .maybeSingle();
 
   if (error) {

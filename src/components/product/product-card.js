@@ -1,27 +1,29 @@
 "use client";
 
-import Image from "next/image";
+import { CatalogImage } from "@/components/ui/catalog-image";
 import Link from "next/link";
-import { Heart, Star } from "lucide-react";
+import { Heart } from "lucide-react";
 import { motion } from "framer-motion";
-import { ProductBadge } from "@/components/ui/product-badge";
-import { QuantityStepper } from "@/components/ui/quantity-stepper";
-import { TamilCaption } from "@/components/ui/tamil-caption";
+import { ProductBadge, tagSizeClass } from "@/components/ui/product-badge";
+import { minimumOrderText, orderRules, orderUnit } from "@/lib/catalog-order";
+import { useToast } from "@/context/toast-context";
 import { useCart } from "@/context/cart-context";
 import { useFavorites } from "@/context/favorites-context";
-import { formatMinOrder, formatPrice } from "@/lib/format";
+import { formatPrice } from "@/lib/format";
 import { productImageAlt } from "@/lib/seo";
 import { useMotionAllowed } from "@/components/motion/motion-provider";
 
 export function ProductCard({ product, compact = false, teaser = false }) {
-  const { getQuantity, setQuantity, addItem } = useCart();
+  const { getQuantity, addItem, hydrated, setOrderDrawerOpen } = useCart();
+  const { toast } = useToast();
   const { isFavorite, toggleFavorite } = useFavorites();
   const motionAllowed = useMotionAllowed();
   const qty = getQuantity(product.id);
   const inCart = qty > 0;
   const fav = isFavorite(product.id);
   const light = teaser || compact;
-  const outOfStock = product.inStock === false;
+  const rules = orderRules(product);
+  const outOfStock = !rules.available;
 
   return (
     <motion.article
@@ -32,7 +34,9 @@ export function ProductCard({ product, compact = false, teaser = false }) {
           : undefined
       }
       transition={{ type: "spring", stiffness: 380, damping: 28 }}
-      className={`group relative flex flex-col overflow-hidden rounded-3xl bg-farm-warm ${
+      className={`group relative flex h-full flex-col overflow-hidden bg-farm-warm ${
+        compact ? "rounded-2xl lg:rounded-3xl" : "rounded-3xl"
+      } ${
         inCart
           ? "shadow-elevated ring-2 ring-farm-accent"
           : "shadow-soft"
@@ -40,9 +44,9 @@ export function ProductCard({ product, compact = false, teaser = false }) {
     >
       <Link href={`/product/${product.id}`} className="relative block">
         <div
-          className={`relative overflow-hidden ${light ? "aspect-square" : "aspect-[4/5]"}`}
+          className={`relative overflow-hidden ${compact ? "aspect-[4/3] lg:aspect-[4/5]" : light ? "aspect-square" : "aspect-[4/5]"}`}
         >
-          <Image
+          <CatalogImage
             src={product.image}
             alt={productImageAlt(product.name)}
             fill
@@ -57,18 +61,13 @@ export function ProductCard({ product, compact = false, teaser = false }) {
                   Explore Details
                 </span>
               )}
-              <div className="absolute top-3 left-3 z-10 flex flex-col gap-1.5">
+              <div className={`absolute z-10 flex max-w-[calc(100%-2.75rem)] flex-col items-start gap-1 ${compact ? "top-2 left-2 lg:top-3 lg:left-3" : "top-3 left-3"}`}>
                 {outOfStock ? (
-                  <span className="rounded-full bg-farm-green-dark/90 px-2.5 py-1 text-[0.65rem] font-semibold text-white">
+                  <span className={`rounded-full bg-farm-green-dark/90 font-semibold text-white ${tagSizeClass("Out of Stock")}`}>
                     Out of Stock
                   </span>
                 ) : (
                   <ProductBadge type={product.badge} />
-                )}
-                {product.minOrder > 1 && (
-                  <span className="rounded-full bg-farm-green/90 px-2.5 py-1 text-[0.65rem] font-semibold text-farm-green-light">
-                    {formatMinOrder(product)}
-                  </span>
                 )}
               </div>
             </>
@@ -82,7 +81,9 @@ export function ProductCard({ product, compact = false, teaser = false }) {
           aria-label={fav ? "Remove from favorites" : "Add to favorites"}
           whileTap={motionAllowed ? { scale: 0.88 } : undefined}
           animate={fav ? { scale: [1, 1.15, 1] } : { scale: 1 }}
-          className={`focus-ring absolute top-3 right-3 z-20 flex size-11 items-center justify-center rounded-full ${
+          className={`focus-ring absolute z-20 flex items-center justify-center rounded-full ${
+            compact ? "top-2 right-2 size-11 lg:top-3 lg:right-3" : "top-3 right-3 size-11"
+          } ${
             fav
               ? "bg-farm-accent text-white"
               : "bg-white/85 text-farm-green backdrop-blur-sm hover:bg-farm-accent hover:text-white"
@@ -97,49 +98,59 @@ export function ProductCard({ product, compact = false, teaser = false }) {
         </motion.button>
       )}
 
-      <div className="flex flex-1 flex-col p-3 sm:p-4">
+      <div className={`flex flex-1 flex-col ${compact ? "p-2.5 lg:p-4" : "p-3 sm:p-4"}`}>
         <Link href={`/product/${product.id}`} className="flex-1">
           {!teaser && (
-            <p className="text-eyebrow mb-1 text-[0.6rem] text-farm-green">
+            <p className={`text-eyebrow mb-1 text-[0.6rem] text-farm-green ${compact ? "hidden lg:block" : ""}`}>
               {product.categoryName || "Catalog"}
             </p>
           )}
-          <h3 className="font-heading text-card-title line-clamp-2 font-semibold text-farm-green-dark">
+          <h3
+            className={`line-clamp-2 font-semibold text-farm-green-dark ${
+              compact
+                ? "text-sm leading-snug lg:font-heading lg:text-card-title"
+                : "font-heading text-card-title"
+            }`}
+          >
             {product.name}
           </h3>
-          {!light && (
-            <TamilCaption className="mt-0.5">{product.tamilName}</TamilCaption>
+          {!teaser && product.tamilName && (
+            <p className={`break-words text-farm-sage ${compact ? "text-[0.65rem] lg:mt-0.5 lg:text-xs" : "mt-0.5 text-xs"}`} lang="ta">
+              {product.tamilName}
+            </p>
           )}
-          <div className="mt-2 flex min-w-0 flex-wrap items-baseline gap-x-1.5 gap-y-0.5">
-            <span className="font-heading text-base font-semibold text-farm-green sm:text-lg">
-              {formatPrice(product.price)}
-            </span>
-            <span className="text-xs text-farm-sage">{product.unit}</span>
-          </div>
-          {!light && (
-            <div className="mt-2 inline-flex items-center gap-1 rounded-full bg-farm-accent-light px-2 py-0.5 text-xs text-farm-green-dark">
-              <Star className="size-3 fill-farm-ochre text-farm-ochre" />
-              4.9
-            </div>
-          )}
+          <p className="mt-2 text-sm font-semibold text-farm-green">
+            {rules.paise ? (
+              <>
+                <span className="lg:font-heading lg:text-lg">{formatPrice(rules.paise / 100)}</span>{" "}
+                <span className="lg:text-xs lg:font-normal lg:text-farm-sage">per {orderUnit(product, 1)}</span>
+              </>
+            ) : "Price unavailable"}
+          </p>
+          <p className="mt-1 text-xs leading-snug text-farm-sage">{minimumOrderText(product)}</p>
         </Link>
 
         {outOfStock ? (
-          <div className="mt-3 flex h-11 items-center justify-center rounded-full bg-farm-sage/15 text-sm font-semibold text-farm-sage">
+          <div className={`flex items-center justify-center rounded-full bg-farm-sage/15 text-xs font-semibold text-farm-sage ${compact ? "mt-2 h-9" : "mt-3 h-11 text-sm"}`}>
             Out of Stock
           </div>
         ) : (
-          <div className="mt-3">
-            <QuantityStepper
-              compact
-              value={qty}
-              min={product.minOrder}
-              onChange={(n) => {
-                if (n === 0) setQuantity(product.id, 0);
-                else if (qty === 0) addItem(product, n);
-                else setQuantity(product.id, n);
+          <div className={compact ? "mt-2" : "mt-3"}>
+            <button
+              type="button"
+              disabled={!hydrated}
+              className="focus-ring min-h-11 w-full rounded-full bg-farm-green px-2 text-sm font-semibold text-farm-green-light disabled:opacity-50"
+              onClick={() => {
+                if (inCart) {
+                  setOrderDrawerOpen(true);
+                  return;
+                }
+                const error = addItem(product, rules.min, "listing", { merge: false });
+                toast(error || "Added to cart");
               }}
-            />
+            >
+              {inCart ? "View cart" : "Add to cart"}
+            </button>
           </div>
         )}
       </div>

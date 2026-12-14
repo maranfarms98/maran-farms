@@ -16,10 +16,9 @@ function canonicalRedirect(request) {
   if (!host || host === CANONICAL_HOST || host.endsWith(".vercel.app")) return null;
   if (!ALIAS_HOSTS.has(host)) return null;
 
-  const destination = new URL(
-    `${request.nextUrl.pathname}${request.nextUrl.search}`,
-    `https://${CANONICAL_HOST}`,
-  );
+  const destination = new URL(`https://${CANONICAL_HOST}`);
+  destination.pathname = request.nextUrl.pathname;
+  destination.search = request.nextUrl.search;
   return NextResponse.redirect(destination, 308);
 }
 
@@ -34,7 +33,7 @@ async function verifyToken(token) {
   }
 }
 
-export async function middleware(request) {
+export async function proxy(request) {
   const redirect = canonicalRedirect(request);
   if (redirect) return redirect;
 

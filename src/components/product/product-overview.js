@@ -10,15 +10,15 @@ export function ProductOverview({ product, guide }) {
   if (!guide?.intro && !features.length && !sections.length) return null;
 
   return (
-    <section className="mt-16">
-      <h2 className="font-heading text-section text-farm-green-dark">
+    <section className="mt-12">
+      <h2 className="font-heading text-2xl text-farm-green-dark">
         About {product.name}
       </h2>
 
       <div className="mt-8 grid gap-8 lg:grid-cols-12 lg:gap-12">
         <MotionReveal className="lg:col-span-7">
           {guide.intro ? (
-            <p className="text-lg leading-relaxed text-farm-green-dark/85 md:text-xl">
+            <p className="text-sm leading-relaxed text-farm-sage md:text-base">
               {guide.intro}
             </p>
           ) : null}

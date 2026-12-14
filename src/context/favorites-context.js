@@ -12,22 +12,24 @@ import { useAuth } from "@/context/auth-context";
 import { useToast } from "@/context/toast-context";
 
 const FavoritesContext = createContext(null);
+const EMPTY_IDS = Object.freeze([]);
 
 export function FavoritesProvider({ children }) {
   const { user, hydrated: authHydrated, openLogin } = useAuth();
   const { toast } = useToast();
-  const [ids, setIds] = useState([]);
+  const [saved, setSaved] = useState({ user: null, ids: EMPTY_IDS });
+  const ids = saved.user === user ? saved.ids : EMPTY_IDS;
 
   useEffect(() => {
-    if (!authHydrated) return;
-    if (!user) {
-      setIds([]);
-      return;
-    }
-    fetch("/api/favorites")
+    if (!authHydrated || !user) return;
+    const controller = new AbortController();
+    fetch("/api/favorites", { signal: controller.signal })
       .then((res) => res.json())
-      .then((data) => setIds(data.favorites || []))
-      .catch(() => setIds([]));
+      .then((data) => {
+        if (!controller.signal.aborted) setSaved({ user, ids: data.favorites || [] });
+      })
+      .catch(() => {});
+    return () => controller.abort();
   }, [user, authHydrated]);
 
   const isFavorite = useCallback((id) => ids.includes(id), [ids]);
@@ -39,9 +41,10 @@ export function FavoritesProvider({ children }) {
         return;
       }
       const exists = ids.includes(product.id);
-      setIds((prev) =>
-        exists ? prev.filter((id) => id !== product.id) : [...prev, product.id],
-      );
+      setSaved((previous) => {
+        const current = previous.user === user ? previous.ids : [];
+        return { user, ids: exists ? current.filter((id) => id !== product.id) : [...current, product.id] };
+      });
       const method = exists ? "DELETE" : "POST";
       fetch("/api/favorites", {
         method,

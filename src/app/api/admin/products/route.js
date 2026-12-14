@@ -1,3 +1,4 @@
+import { revalidateTag } from "next/cache";
 import { NextResponse } from "next/server";
 import { withAdmin } from "@/lib/api/with-admin";
 import { requireSupabaseAdminClient } from "@/lib/supabase/admin";
@@ -66,5 +67,6 @@ export const POST = withAdmin(async (request) => {
     return NextResponse.json({ error: error.message }, { status: 500 });
   }
 
+  revalidateTag("catalog", "max");
   return NextResponse.json({ product: data });
 });

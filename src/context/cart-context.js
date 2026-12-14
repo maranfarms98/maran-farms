@@ -10,10 +10,13 @@ import {
   useSyncExternalStore,
 } from "react";
 
+import { orderRules, quantityError } from "@/lib/catalog-order";
+import { trackStorefront } from "@/lib/storefront-events";
+
 const STORAGE_KEY = "maran-farms-cart";
 const CartContext = createContext(null);
 
-// { [productId]: { quantity, snapshot: {id, name, tamilName, price, unit, image, minOrder, categoryId} } }
+// Older saved carts contain only a subset of the product snapshot.
 const EMPTY_CART = Object.freeze({});
 let memoryCart = EMPTY_CART;
 const listeners = new Set();
@@ -38,7 +41,8 @@ function subscribe(listener) {
 function readStorage() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    memoryCart = raw ? JSON.parse(raw) : EMPTY_CART;
+    const saved = raw ? JSON.parse(raw) : null;
+    memoryCart = saved && typeof saved === "object" && !Array.isArray(saved) ? saved : EMPTY_CART;
   } catch {
     memoryCart = EMPTY_CART;
   }
@@ -57,6 +61,7 @@ function writeStorage(items) {
 
 export function CartProvider({ children }) {
   const items = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
+  const [reviewedProducts, setReviewedProducts] = useState(new Map());
   const [pulse, setPulse] = useState(0);
   const [orderDrawerOpen, setOrderDrawerOpen] = useState(false);
   const [hydrated, setHydrated] = useState(false);
@@ -69,46 +74,40 @@ export function CartProvider({ children }) {
       if (e.key === STORAGE_KEY) readStorage();
     };
     window.addEventListener("storage", onStorage);
+    window.addEventListener("pageshow", readStorage);
     return () => {
+      window.removeEventListener("pageshow", readStorage);
       window.clearTimeout(ready);
       window.removeEventListener("storage", onStorage);
     };
   }, []);
 
-  const setQuantity = useCallback((productId, quantity) => {
-    const next = { ...memoryCart };
-    if (quantity <= 0) {
-      delete next[productId];
-    } else if (next[productId]) {
-      next[productId] = { ...next[productId], quantity };
-    }
-    writeStorage(next);
+  const setQuantity = useCallback((productId, quantity, currentProduct) => {
+    const entry = memoryCart[productId];
+    if (!entry || !Number.isSafeInteger(quantity) || quantity < 1) return;
+    writeStorage({
+      ...memoryCart,
+      [productId]: { quantity, snapshot: currentProduct || entry.snapshot },
+    });
   }, []);
 
-  // product: full product object snapshot (as returned by data/products.js)
-  const addItem = useCallback((product, amount = 1) => {
+  const addItem = useCallback((product, amount = orderRules(product).min, source = "storefront", { merge = true } = {}) => {
     const existing = memoryCart[product.id];
-    const min = product.minOrder || 1;
-    const nextQty = existing
-      ? existing.quantity + amount
-      : Math.max(amount, min);
+    if (existing && !merge) return "";
+    const nextQty = (existing?.quantity || 0) + amount;
+    const error = quantityError(amount, orderRules(product)) || quantityError(nextQty, orderRules(product));
+    if (error) return error;
+
     writeStorage({
       ...memoryCart,
       [product.id]: {
         quantity: nextQty,
-        snapshot: {
-          id: product.id,
-          name: product.name,
-          tamilName: product.tamilName,
-          price: product.price,
-          unit: product.unit,
-          image: product.image,
-          minOrder: product.minOrder,
-          categoryId: product.categoryId,
-        },
+        snapshot: existing?.snapshot || product,
       },
     });
+    trackStorefront("add-to-cart", product, source);
     setPulse((p) => p + 1);
+    return "";
   }, []);
 
   const removeItem = useCallback((productId) => {
@@ -117,69 +116,58 @@ export function CartProvider({ children }) {
     writeStorage(next);
   }, []);
 
-  const clearCart = useCallback(() => writeStorage(EMPTY_CART), []);
+  const removePurchasedItems = useCallback((purchased) => {
+    const next = { ...memoryCart };
+    for (const { product, quantity } of purchased) {
+      const entry = next[product.id];
+      if (!entry) continue;
+      const remaining = entry.quantity - quantity;
+      if (remaining > 0) next[product.id] = { ...entry, quantity: remaining };
+      else delete next[product.id];
+    }
+    writeStorage(next);
+  }, []);
 
   const lines = useMemo(() => {
     return Object.entries(items)
-      .map(([id, entry]) => {
-        if (!entry?.snapshot) return null;
-        const product = entry.snapshot;
-        return {
-          product,
-          quantity: entry.quantity,
-          lineTotal: product.price * entry.quantity,
-          belowMin: entry.quantity < (product.minOrder || 1),
-        };
-      })
+      .map(([id, entry]) => entry?.snapshot && ({
+        product: { ...entry.snapshot, id },
+        quantity: entry.quantity,
+      }))
       .filter(Boolean);
   }, [items]);
 
-  const itemCount = useMemo(
-    () => lines.reduce((sum, l) => sum + l.quantity, 0),
-    [lines],
-  );
-
-  const uniqueCount = lines.length;
-
-  const total = useMemo(
-    () => lines.reduce((sum, l) => sum + l.lineTotal, 0),
-    [lines],
-  );
-
-  const hasMinViolations = lines.some((l) => l.belowMin);
+  const uniqueCount = lines.filter(({ product, quantity }) => {
+    const current = reviewedProducts.has(product.id) ? reviewedProducts.get(product.id) : product;
+    return current && !quantityError(quantity, orderRules(current));
+  }).length;
 
   const value = useMemo(
     () => ({
-      items,
       lines,
-      itemCount,
       uniqueCount,
-      total,
-      hasMinViolations,
       hydrated,
       pulse,
       orderDrawerOpen,
       setOrderDrawerOpen,
+      setReviewedProducts,
       addItem,
       setQuantity,
       removeItem,
-      clearCart,
+      removePurchasedItems,
       getQuantity: (id) => items[id]?.quantity || 0,
     }),
     [
       items,
       lines,
-      itemCount,
       uniqueCount,
-      total,
-      hasMinViolations,
       hydrated,
       pulse,
       orderDrawerOpen,
       addItem,
       setQuantity,
       removeItem,
-      clearCart,
+      removePurchasedItems,
     ],
   );
 
